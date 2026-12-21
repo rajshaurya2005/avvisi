@@ -1,6 +1,29 @@
-# avvisi
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/avvisi-wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/avvisi-wordmark-light.svg">
+    <img src="assets/avvisi-wordmark-light.svg" alt="avvisi" width="336">
+  </picture>
 
-Named after 16th-century Venetian financial dispatches. Multi-user, config-driven personal financial research agent built with **Strands Harness** (provider-agnostic across Gemini, Anthropic, OpenAI/compatible gateways, Bedrock, LiteLLM, Ollama, Mistral, and more), **Resend**, **SQLite (WAL)**, **Tavily**, and **TypeSafe AI (Jev)** guardrails.
+  <p>Named after 16th-century Venetian financial dispatches. Multi-user, config-driven personal financial research agent delivering single-thread HTML briefings and on-demand research.</p>
+
+  <p>
+    <img src="https://img.shields.io/badge/python-3.14%2B-0f172a?style=flat-square&logo=python&logoColor=f8fafc" alt="Python 3.14+">
+    <img src="https://img.shields.io/badge/license-MIT-2563eb?style=flat-square" alt="MIT License">
+    <img src="https://img.shields.io/badge/harness-strands-0f172a?style=flat-square" alt="Strands Harness">
+    <img src="https://img.shields.io/badge/storage-SQLite%20WAL-d97706?style=flat-square&logo=sqlite&logoColor=f8fafc" alt="SQLite WAL">
+  </p>
+
+  <p>
+    <a href="#setup">Setup</a>
+    ◆ <a href="#cli-quickstart">Quickstart</a>
+    ◆ <a href="#verification">Verification</a>
+    ◆ <a href="knowledge_base/architecture.md">Architecture</a>
+    ◆ <a href="knowledge_base/security-and-guardrails.md">Security</a>
+  </p>
+</div>
+
+Built with **Strands Harness** (provider-agnostic across Gemini, Anthropic, OpenAI/compatible gateways, Bedrock, LiteLLM, Ollama, Mistral, and more), **Resend**, **SQLite (WAL)**, **Tavily**, and **TypeSafe AI (Jev)** guardrails.
 
 No tickers, RSS feeds, or schedules are hardcoded. Each user gets an isolated profile, watchlist, strategy, schedule set, and single-thread HTML briefing state in `data/agent.db`.
 

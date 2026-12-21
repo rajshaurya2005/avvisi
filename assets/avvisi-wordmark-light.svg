@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 128" width="420" height="128" role="img" aria-label="avvisi">
+  <g transform="translate(0 0)">
+    <path fill="#0f172a" d="M18 104L50 24H62V49L40 104Z"/>
+    <path fill="#2563eb" d="M110 104L78 24H66V49L88 104Z"/>
+    <circle fill="#d97706" cx="64" cy="86" r="10"/>
+  </g>
+  <g fill="none" stroke="#0f172a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(136 0)">
+    <circle cx="23" cy="70" r="19"/>
+    <line x1="42" y1="51" x2="42" y2="89"/>
+    <polyline points="66,51 84,89 102,51"/>
+    <polyline points="118,51 136,89 154,51"/>
+    <line x1="176" y1="51" x2="176" y2="89"/>
+    <circle cx="176" cy="31" r="6" fill="#2563eb" stroke="none"/>
+    <path d="M229 58C227 53 221 51 214 51C205 51 199 55 199 60.5C199 66.5 207 68.5 215 70C223 71.5 231 73.5 231 79.5C231 85.5 224 89 214 89C206 89 200 86.5 198 82"/>
+    <line x1="254" y1="51" x2="254" y2="89"/>
+    <circle cx="254" cy="31" r="6" fill="#d97706" stroke="none"/>
+  </g>
+</svg>

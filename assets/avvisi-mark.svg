@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="avvisi">
+  <style>
+    .av-ink { fill: #0f172a; }
+    .av-fold { fill: #2563eb; }
+    .av-seal { fill: #d97706; }
+    @media (prefers-color-scheme: dark) {
+      .av-ink { fill: #f8fafc; }
+      .av-fold { fill: #60a5fa; }
+      .av-seal { fill: #f5b942; }
+    }
+  </style>
+  <path class="av-ink" d="M18 104L50 24H62V49L40 104Z"/>
+  <path class="av-fold" d="M110 104L78 24H66V49L88 104Z"/>
+  <circle class="av-seal" cx="64" cy="86" r="10"/>
+</svg>
