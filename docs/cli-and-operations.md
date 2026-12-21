@@ -1,6 +1,6 @@
 # CLI & Operations
 
-Entrypoint: [`run_market_agent.py`](../run_market_agent.py). Webhook ASGI app: [`market_agent/webhook_server.py`](../market_agent/webhook_server.py).
+Entrypoint: [`run_market_agent.py`](../run_market_agent.py). Webhook ASGI app: [`market_agent/webhook_server.py`](../market_agent/webhook_server.py). Local Web UI ASGI app: [`market_agent/webui/app.py`](../market_agent/webui/app.py).
 
 ## CLI Modes
 
@@ -8,6 +8,7 @@ Entrypoint: [`run_market_agent.py`](../run_market_agent.py). Webhook ASGI app: [
 | :--- | :--- |
 | `uv run python -u run_market_agent.py --add-user ID --email ADDR [--reply-to ADDR] [--timezone TZ]` | Create or update an isolated user in SQLite |
 | `uv run python -u run_market_agent.py --list-users` | List users, addresses, timezones, onboarding status, and active schedule counts |
+| `uv run python -u run_market_agent.py --ui [--ui-port 8765] [--auto-start-daemon] [--workers 8] [--schedule-seconds 2] [--poll-seconds 10] [--dry-run]` | Run the loopback-only (`127.0.0.1`) local owner Web UI console (`--dry-run` locks live email sends off) |
 | `uv run python -u run_market_agent.py --serve [--host 0.0.0.0] [--port 8000] [--workers 8] [--schedule-seconds 2] [--poll-seconds 0]` | Run Resend webhook server + concurrent multi-user scheduler (`JEV_GUARD_MODE=required`) |
 | `uv run python -u run_market_agent.py --daemon [--poll-seconds 2] [--workers 8]` | Run continuous inbox polling + deterministic schedule loop with graceful `SIGINT`/`SIGTERM` shutdown |
 | `uv run python -u run_market_agent.py --tick [--user ID] [--run-schedule SCHED_ID] [--dry-run]` | Execute one lifecycle tick for one user (or all users if `--user` omitted) |

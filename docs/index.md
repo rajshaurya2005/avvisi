@@ -23,7 +23,9 @@ flowchart LR
     Guards --> Tools
     Tools --> Research["research"]
     Research --> Dispatcher["dispatcher"]
+    Dispatcher --> WebUI["webui"]
     Dispatcher --> CLI["run_market_agent.py / webhook_server.py"]
+    WebUI --> CLI
 ```
 
 ## What avvisi Deliberately Excludes

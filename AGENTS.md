@@ -4,7 +4,7 @@ Multi-user, config-driven financial research agent delivering single-thread HTML
 
 ## Layout
 
-- `market_agent/` — core package (`core`, `schemas`, `storage`, `rendering`, `guards`, `tools`, `research`, `dispatcher`)
+- `market_agent/` — core package (`core`, `schemas`, `storage`, `rendering`, `guards`, `tools`, `research`, `dispatcher`, `webui`)
 - `run_market_agent.py` — CLI and server entrypoint
 - `tests/` — offline unit tests and `test_code_quality.py` quality gate
 - `docs/` — [index.md](docs/index.md), [architecture.md](docs/architecture.md) (DAG, 3-tier flow, gotchas), and [security-and-guardrails.md](docs/security-and-guardrails.md)

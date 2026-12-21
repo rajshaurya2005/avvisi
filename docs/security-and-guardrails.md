@@ -29,6 +29,7 @@ Exact numeric limits, quotas, and `_SECRET_ENV_VARS` live in [`market_agent/core
 ## Webhook Auth, Email Auth & Leak Scrubbing
 
 - **Webhook boundary (`webhook_server.py`):** `256 KB` (`262,144` bytes) body cap, Svix HMAC-SHA256 verification (`RESEND_WEBHOOK_SECRET`), `svix-id` replay deduplication in SQLite, and auto-reply filtering (`Auto-Submitted`, `Precedence`, `mailer-daemon`, `postmaster`).
+- **Local Web UI boundary (`webui/app.py`):** Binds strictly to `127.0.0.1` (`--ui`); `LoopbackGuardMiddleware` enforces loopback `Host` headers, exact `(host, port)` `Origin`/`Referer` matching on mutating requests, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and strict CSP (`frame-ancestors 'none'`). Supports `--dry-run` lock (`403` on live sends), symlink-safe preview reads, and scrubbed job output/errors.
 - **Inbound user matching (`tools/inbound_filters.py`):** Requires exact `to == user.reply_to` and `from == user.email` matching and rejects SPF/DKIM/DMARC `fail`/`softfail` authentication results.
 - **Leak scrubbing (`guards/scanners.py`):** Scans raw, HTML-unescaped, and tag-stripped text for all live secret env vars (`_SECRET_ENV_VARS`), token patterns (`tvly-`, `re_`, `AIza`, `sk-`, `whsec_`), and local paths (`/Users/...`, `/home/...`, Windows user dirs, `data/agent.db`, `*.sqlite*`, `.env*`). Search queries are scrubbed of secrets and email addresses before leaving the host.
 

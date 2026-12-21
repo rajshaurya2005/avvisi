@@ -4,7 +4,7 @@ Core package lives in `market_agent/` with entrypoint [`run_market_agent.py`](..
 
 ## Package DAG & Patch Seams
 
-- **Strict acyclic DAG:** `core -> schemas -> storage / rendering / guards -> tools -> research -> dispatcher` (enforced by [`tests/test_code_quality.py`](../tests/test_code_quality.py)).
+- **Strict acyclic DAG:** `core -> schemas -> storage / rendering / guards -> tools -> research -> dispatcher -> webui` (enforced by [`tests/test_code_quality.py`](../tests/test_code_quality.py)).
 - **Facade patch seams:** Backward-compatible facades (`db.py`, `config_store.py`, `email_renderer.py`, `jev_guard.py`, subpackage `__init__.py`) resolve collaborators via `core.resolve_facade_attr` so `unittest.mock.patch` against facade modules continues to work cleanly.
 - **Stable public surface:** `ALL_AGENT_TOOLS` (`13` tools) and `market_agent.__all__` (`57` symbols) are locked by unit tests.
 
