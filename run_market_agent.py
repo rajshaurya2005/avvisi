@@ -22,6 +22,7 @@ from market_agent.db import (
 from market_agent.dispatcher import MultiUserDispatcher, build_agent, run_user_tick, session_id_for_user
 from market_agent.jev_guard import evidence_scope
 from market_agent.webhook_server import create_webhook_app
+from market_agent.webui import create_webui_app
 
 load_dotenv()
 
@@ -115,6 +116,32 @@ def run_daemon(*, poll_seconds: int = 2, workers: int = 8) -> None:
         print("[daemon] Stopped.")
 
 
+def run_ui(
+    *,
+    port: int = 8765,
+    workers: int = 8,
+    schedule_seconds: int = 2,
+    poll_seconds: int = 10,
+    auto_start_daemon: bool = False,
+    dry_run: bool = True,
+    dry_run_locked: bool = False,
+) -> None:
+    init_db()
+    app = create_webui_app(
+        auto_start_daemon=auto_start_daemon,
+        poll_seconds=poll_seconds,
+        schedule_seconds=schedule_seconds,
+        workers=workers,
+        dry_run=dry_run,
+        dry_run_locked=dry_run_locked,
+    )
+    print(
+        f"[ui] Starting local owner console on http://127.0.0.1:{port} "
+        f"(auto_start_daemon={auto_start_daemon}, dry_run_default={dry_run}, dry_run_locked={dry_run_locked})."
+    )
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
+
+
 def _validate_email(raw_email: str) -> bool:
     return bool(extract_email_address(raw_email))
 
@@ -132,6 +159,7 @@ def _build_parser() -> argparse.ArgumentParser:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--serve", action="store_true", help="Run the unified Resend Webhook server + concurrent multi-user scheduler.")
     group.add_argument("--daemon", action="store_true", help="Run continuously with polling + deterministic timers across all users.")
+    group.add_argument("--ui", action="store_true", help="Run the loopback-only (127.0.0.1) local owner Web UI console.")
     group.add_argument("--tick", action="store_true", help="Run one automated lifecycle check for `--user` (or all users if omitted).")
     group.add_argument("--prompt", help="Run an explicit ad-hoc prompt for `--user`.")
     group.add_argument("--add-user", metavar="USER_ID", help="Create or update an isolated user in SQLite.")
@@ -143,6 +171,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--timezone", default="UTC", help="With --add-user, IANA timezone (e.g. Asia/Kolkata).")
     parser.add_argument("--host", default="0.0.0.0", help="Webhook server bind host for --serve (default 0.0.0.0).")
     parser.add_argument("--port", type=int, default=8000, help="Webhook server bind port for --serve (default 8000).")
+    parser.add_argument("--ui-port", type=int, default=8765, help="Localhost port for --ui (default 8765, always bound to 127.0.0.1).")
+    parser.add_argument("--auto-start-daemon", action="store_true", help="With --ui, automatically start the embedded scheduler/poller on launch.")
     parser.add_argument("--workers", type=int, default=8, help="Max concurrent user agent threads (default 8).")
     parser.add_argument("--schedule-seconds", type=int, default=2, help="Seconds between SQLite due-schedule checks in --serve mode (default 2).")
     parser.add_argument("--poll-seconds", type=int, default=None, help="Seconds between Resend inbox polls (default 2 in --daemon; 0/disabled in --serve).")
@@ -155,6 +185,8 @@ def _build_parser() -> argparse.ArgumentParser:
 def _validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
     if not (1 <= args.port <= 65535):
         parser.error("--port must be between 1 and 65535.")
+    if not (1 <= args.ui_port <= 65535):
+        parser.error("--ui-port must be between 1 and 65535.")
     if args.workers < 1:
         parser.error("--workers must be >= 1.")
     if args.schedule_seconds < 1:
@@ -219,6 +251,18 @@ def _dispatch_cli_mode(parser: argparse.ArgumentParser, args: argparse.Namespace
         return
     if args.daemon:
         run_daemon(poll_seconds=2 if args.poll_seconds is None else args.poll_seconds, workers=args.workers)
+        return
+    if args.ui:
+        poll = 10 if args.poll_seconds is None else args.poll_seconds
+        run_ui(
+            port=args.ui_port,
+            workers=args.workers,
+            schedule_seconds=args.schedule_seconds,
+            poll_seconds=poll,
+            auto_start_daemon=args.auto_start_daemon,
+            dry_run=True,
+            dry_run_locked=bool(args.dry_run),
+        )
         return
     if args.tick:
         _cmd_tick(args)
