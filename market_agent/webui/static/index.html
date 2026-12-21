@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>avvisi — Local Daemon Console</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AV</div>
+        <div>
+          <div class="brand-name">avvisi</div>
+          <div class="brand-sub">Local Owner Console</div>
+        </div>
+      </div>
+
+      <div class="daemon-pill" id="sidebar-daemon-pill">
+        <span class="dot" id="daemon-dot"></span>
+        <span id="daemon-pill-text">Daemon Stopped</span>
+      </div>
+
+      <nav class="nav" id="main-nav">
+        <button class="nav-btn active" data-tab="overview">Overview &amp; Daemon</button>
+        <button class="nav-btn" data-tab="users">Users &amp; Onboarding</button>
+        <button class="nav-btn" data-tab="profile">Profile &amp; Watchlist</button>
+        <button class="nav-btn" data-tab="schedules">Schedules &amp; Alerts</button>
+        <button class="nav-btn" data-tab="console">Run Console &amp; Previews</button>
+        <button class="nav-btn" data-tab="security">Security &amp; Diagnostics</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mono-note">Loopback 127.0.0.1 only</div>
+        <button class="btn btn-ghost btn-sm" id="btn-refresh-all">Refresh All</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="view-title">Overview &amp; Daemon</h1>
+          <span class="badge badge-neutral" id="topbar-dryrun-badge">Dry-Run: ON</span>
+        </div>
+        <div class="topbar-right">
+          <label class="user-picker-label" for="active-user-select">Active User</label>
+          <select id="active-user-select" class="input select-compact"></select>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <section class="tab-panel active" id="tab-overview">
+        <div class="metrics-grid" id="metrics-grid"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Embedded Daemon Control</h2>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-daemon-start">Start Daemon</button>
+              <button class="btn btn-danger" id="btn-daemon-stop">Stop Daemon</button>
+            </div>
+          </div>
+          <div class="form-grid four-col">
+            <label class="field">
+              <span>Schedule Check (s)</span>
+              <input type="number" id="daemon-schedule-sec" class="input" min="1" max="300" value="2">
+            </label>
+            <label class="field">
+              <span>Inbox Poll (s, 0=off)</span>
+              <input type="number" id="daemon-poll-sec" class="input" min="0" max="3600" value="10">
+            </label>
+            <label class="field">
+              <span>Max Workers</span>
+              <input type="number" id="daemon-workers" class="input" min="1" max="32" value="8">
+            </label>
+            <label class="field checkbox-field">
+              <span>Global Dry-Run Default</span>
+              <div class="check-row">
+                <input type="checkbox" id="daemon-dry-run" checked>
+                <span class="hint">Save previews, skip live email send</span>
+              </div>
+            </label>
+          </div>
+          <div class="status-strip" id="daemon-status-strip"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Recent Jobs</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr><th>Kind</th><th>User</th><th>Status</th><th>Dry</th><th>Summary</th><th>Started</th></tr>
+                </thead>
+                <tbody id="overview-jobs-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Activity Stream</h2>
+            </div>
+            <div class="activity-list" id="activity-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-users">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Configured Users</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr><th>User ID</th><th>Status</th><th>Email</th><th>Reply-To</th><th>TZ</th><th>Sched</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>Create / Update User Identity</h2>
+              </div>
+              <form id="user-form" class="form-grid two-col-form">
+                <label class="field">
+                  <span>User ID (slug)</span>
+                  <input type="text" id="uf-user-id" class="input" placeholder="alice" required>
+                </label>
+                <label class="field">
+                  <span>IANA Timezone</span>
+                  <input type="text" id="uf-timezone" class="input" value="UTC" placeholder="America/New_York" required>
+                </label>
+                <label class="field">
+                  <span>User Email</span>
+                  <input type="email" id="uf-email" class="input" placeholder="alice@example.com" required>
+                </label>
+                <label class="field">
+                  <span>Reply-To (optional)</span>
+                  <input type="email" id="uf-reply-to" class="input" placeholder="alice@mail.example.com">
+                </label>
+                <div class="check-row span-2">
+                  <input type="checkbox" id="uf-clear-reply-to">
+                  <label for="uf-clear-reply-to" class="hint">Clear Reply-To on save</label>
+                </div>
+                <div class="form-actions span-2">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-uf-clear">Clear</button>
+                  <button type="submit" class="btn btn-primary">Save User</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card" id="user-lifecycle-card">
+              <div class="card-head">
+                <h2>Selected User Lifecycle &amp; Thread</h2>
+              </div>
+              <div class="lifecycle-grid">
+                <div>
+                  <div class="kv-label">Onboarding State</div>
+                  <div id="ob-state-text" class="kv-value">—</div>
+                  <div class="btn-row mt-sm">
+                    <button class="btn btn-sm" id="btn-ob-complete">Mark Completed</button>
+                    <button class="btn btn-sm" id="btn-ob-incomplete">Mark Incomplete</button>
+                    <button class="btn btn-ghost btn-sm" id="btn-ob-reset-intro">Reset Intro Sent</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="kv-label">Inbox Thread Metadata</div>
+                  <div id="thread-meta" class="mono-box">No thread data</div>
+                  <div class="btn-row mt-sm">
+                    <button class="btn btn-danger btn-sm" id="btn-reset-thread">Reset Thread</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-profile">
+        <form id="profile-form" class="stack">
+          <div class="card">
+            <div class="card-head">
+              <h2>Agent &amp; Strategy</h2>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </div>
+            <div class="form-grid three-col">
+              <label class="field">
+                <span>Agent Name</span>
+                <input type="text" id="pf-agent-name" class="input" maxlength="80">
+              </label>
+              <label class="field">
+                <span>Agent Tone</span>
+                <input type="text" id="pf-agent-tone" class="input" maxlength="200">
+              </label>
+              <label class="field">
+                <span>User Timezone</span>
+                <input type="text" id="pf-user-tz" class="input" maxlength="64">
+              </label>
+              <label class="field">
+                <span>Risk Tolerance</span>
+                <input type="text" id="pf-risk" class="input" maxlength="120" placeholder="moderate">
+              </label>
+              <label class="field">
+                <span>Time Horizon</span>
+                <input type="text" id="pf-horizon" class="input" maxlength="120" placeholder="multi-year">
+              </label>
+              <label class="field checkbox-field">
+                <span>Agent Suggestions</span>
+                <div class="check-row">
+                  <input type="checkbox" id="pf-suggestions">
+                  <span class="hint">Allow proactive asset/topic suggestions</span>
+                </div>
+              </label>
+            </div>
+            <div class="form-grid two-col-form mt-sm">
+              <label class="field">
+                <span>Strategy Styles (one per line)</span>
+                <textarea id="pf-styles" class="input textarea" rows="3"></textarea>
+              </label>
+              <label class="field">
+                <span>Strategy Notes</span>
+                <textarea id="pf-notes" class="input textarea" rows="3" maxlength="1000"></textarea>
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Watchlist &amp; Tracking</h2>
+              <div class="quota-bar" id="tracking-quotas"></div>
+            </div>
+
+            <div class="subhead-row">
+              <h3>Tickers</h3>
+              <button type="button" class="btn btn-sm" id="btn-add-ticker">+ Add Ticker</button>
+            </div>
+            <div id="tickers-editor" class="dynamic-rows"></div>
+
+            <div class="form-grid two-col-form mt-md">
+              <label class="field">
+                <span>Crypto CoinGecko IDs (comma or newline separated)</span>
+                <textarea id="pf-crypto" class="input textarea" rows="2" placeholder="bitcoin, ethereum"></textarea>
+              </label>
+              <div class="field">
+                <span>Spot Metals</span>
+                <div class="pill-group" id="pf-metals-group"></div>
+              </div>
+            </div>
+
+            <label class="field mt-sm">
+              <span>Topics (one per line)</span>
+              <textarea id="pf-topics" class="input textarea" rows="3"></textarea>
+            </label>
+
+            <div class="subhead-row mt-md">
+              <h3>HTTPS News Feeds</h3>
+              <button type="button" class="btn btn-sm" id="btn-add-feed">+ Add Feed</button>
+            </div>
+            <div id="feeds-editor" class="dynamic-rows"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Briefing Preferences &amp; Feedback Rules</h2>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </div>
+            <div class="form-grid three-col">
+              <label class="field">
+                <span>Format Preferences (one per line)</span>
+                <textarea id="pf-format-prefs" class="input textarea" rows="4"></textarea>
+              </label>
+              <label class="field">
+                <span>Include Sections (one per line)</span>
+                <textarea id="pf-sections" class="input textarea" rows="4"></textarea>
+              </label>
+              <label class="field">
+                <span>Feedback Rules (one per line, max 15)</span>
+                <textarea id="pf-feedback" class="input textarea" rows="4"></textarea>
+              </label>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="tab-panel" id="tab-schedules">
+        <div class="card">
+          <div class="card-head">
+            <h2>User Schedules</h2>
+            <div class="btn-row">
+              <button class="btn btn-sm" id="btn-sched-pause-all">Pause All</button>
+              <button class="btn btn-sm" id="btn-sched-resume-all">Resume All</button>
+              <button class="btn btn-ghost btn-sm" id="btn-sched-new">New Schedule</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>ID</th><th>Label</th><th>Status</th><th>Timing</th><th>Next Run (UTC)</th><th>Alert</th><th>Failures</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="schedules-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Schedule &amp; Alert Editor</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-sched-clear">Clear Form</button>
+          </div>
+          <form id="schedule-form" class="stack">
+            <div class="form-grid four-col">
+              <label class="field">
+                <span>Schedule ID (slug)</span>
+                <input type="text" id="sf-id" class="input" placeholder="morning-briefing" required>
+              </label>
+              <label class="field">
+                <span>Label</span>
+                <input type="text" id="sf-label" class="input" placeholder="Morning Market Briefing" required>
+              </label>
+              <label class="field">
+                <span>Kind</span>
+                <select id="sf-kind" class="input">
+                  <option value="interval">interval</option>
+                  <option value="daily">daily</option>
+                  <option value="once">once</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Timezone (optional)</span>
+                <input type="text" id="sf-tz" class="input" placeholder="Inherit user timezone">
+              </label>
+            </div>
+
+            <div class="form-grid four-col">
+              <label class="field" id="sf-wrap-minutes">
+                <span id="sf-every-minutes-label">Every Minutes</span>
+                <input type="number" id="sf-every-minutes" class="input" max="525600" placeholder="120">
+              </label>
+              <label class="field hidden" id="sf-wrap-times">
+                <span>Daily Times (comma HH:MM, max 4)</span>
+                <input type="text" id="sf-times" class="input" placeholder="08:30, 16:30">
+              </label>
+              <label class="field hidden" id="sf-wrap-run-at">
+                <span>Run At (ISO 8601)</span>
+                <input type="text" id="sf-run-at" class="input" placeholder="2026-12-25T14:00:00Z">
+              </label>
+              <label class="field">
+                <span>Days (all, market_days, or mon,wed,fri)</span>
+                <input type="text" id="sf-days" class="input" value="all">
+              </label>
+              <label class="field">
+                <span>Window Start (HH:MM)</span>
+                <input type="text" id="sf-win-start" class="input" placeholder="09:00">
+              </label>
+              <label class="field">
+                <span>Window End (HH:MM)</span>
+                <input type="text" id="sf-win-end" class="input" placeholder="17:00">
+              </label>
+            </div>
+
+            <div class="form-grid four-col">
+              <label class="field">
+                <span>Scoped Tickers (comma)</span>
+                <input type="text" id="sf-tickers" class="input" placeholder="AAPL, NVDA">
+              </label>
+              <label class="field">
+                <span>Scoped Crypto IDs (comma)</span>
+                <input type="text" id="sf-crypto" class="input" placeholder="bitcoin">
+              </label>
+              <label class="field">
+                <span>Scoped Metals (comma)</span>
+                <input type="text" id="sf-metals" class="input" placeholder="XAU">
+              </label>
+              <label class="field">
+                <span>Scoped Topics (comma)</span>
+                <input type="text" id="sf-topics" class="input" placeholder="Fed policy">
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Instructions</span>
+              <input type="text" id="sf-instructions" class="input" maxlength="500" placeholder="Focus on earnings catalysts and overnight futures">
+            </label>
+
+            <div class="form-grid four-col">
+              <label class="field checkbox-field">
+                <span>Enabled</span>
+                <div class="check-row"><input type="checkbox" id="sf-enabled" checked><span class="hint">Active schedule</span></div>
+              </label>
+              <label class="field checkbox-field">
+                <span>Start Immediately</span>
+                <div class="check-row"><input type="checkbox" id="sf-start-now"><span class="hint">Interval only</span></div>
+              </label>
+              <label class="field checkbox-field">
+                <span>Alert-Only Watcher</span>
+                <div class="check-row"><input type="checkbox" id="sf-alert-only"><span class="hint">Send only on trigger</span></div>
+              </label>
+              <label class="field">
+                <span>Pct Change 1D (%)</span>
+                <input type="number" step="0.1" id="sf-pct-change" class="input" placeholder="3.0">
+              </label>
+            </div>
+
+            <div class="form-grid three-col">
+              <label class="field">
+                <span>Price Above JSON (e.g. {"XAU": 2900})</span>
+                <input type="text" id="sf-price-above" class="input" placeholder='{"NVDA": 160}'>
+              </label>
+              <label class="field">
+                <span>Price Below JSON (e.g. {"bitcoin": 75000})</span>
+                <input type="text" id="sf-price-below" class="input" placeholder='{"bitcoin": 75000}'>
+              </label>
+              <label class="field">
+                <span>Catalyst Threshold (0-1)</span>
+                <input type="number" step="0.05" min="0" max="1" id="sf-catalyst" class="input" placeholder="0.7">
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Schedule</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-console">
+        <div class="two-col">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>Manual Tick</h2>
+              </div>
+              <div class="form-grid two-col-form">
+                <label class="field">
+                  <span>Target Scope</span>
+                  <select id="rc-tick-scope" class="input">
+                    <option value="selected">Active User Only</option>
+                    <option value="all">All Users</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Force Schedule ID (optional)</span>
+                  <input type="text" id="rc-tick-schedule" class="input" placeholder="Leave blank for normal check">
+                </label>
+              </div>
+              <div class="check-row mt-sm">
+                <input type="checkbox" id="rc-tick-dry" checked>
+                <label for="rc-tick-dry">Dry-Run (save HTML preview only, do not send live email)</label>
+              </div>
+              <div class="form-actions mt-sm">
+                <button class="btn btn-primary" id="btn-run-tick">Run Tick</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Ad-Hoc Prompt</h2>
+              </div>
+              <label class="field">
+                <span>Prompt for Active User</span>
+                <textarea id="rc-prompt-text" class="input textarea" rows="4" placeholder="Summarize overnight price action for tracked holdings..."></textarea>
+              </label>
+              <div class="check-row mt-sm">
+                <input type="checkbox" id="rc-prompt-dry" checked>
+                <label for="rc-prompt-dry">Dry-Run (recommended)</label>
+              </div>
+              <div class="form-actions mt-sm">
+                <button class="btn btn-primary" id="btn-run-prompt">Run Prompt</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Quick Commands (Zero-LLM)</h2>
+              </div>
+              <div class="check-row mb-sm">
+                <input type="checkbox" id="rc-cmd-dry" checked>
+                <label for="rc-cmd-dry">Dry-Run reply email</label>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-sm cmd-btn" data-cmd="STATUS">STATUS</button>
+                <button class="btn btn-sm cmd-btn" data-cmd="SCHEDULES">SCHEDULES</button>
+                <button class="btn btn-sm cmd-btn" data-cmd="HELP">HELP</button>
+                <button class="btn btn-sm cmd-btn" data-cmd="PAUSE">PAUSE</button>
+                <button class="btn btn-sm cmd-btn" data-cmd="RESUME">RESUME</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Recent Job Output</h2>
+                <button class="btn btn-ghost btn-sm" id="btn-refresh-jobs">Refresh</button>
+              </div>
+              <div id="jobs-console-list" class="job-list"></div>
+            </div>
+          </div>
+
+          <div class="card preview-card">
+            <div class="card-head">
+              <div>
+                <h2>Briefing Preview</h2>
+                <div class="hint" id="preview-meta-text">No preview loaded</div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-ghost btn-sm" id="btn-toggle-raw-html">Raw HTML</button>
+                <button class="btn btn-sm" id="btn-refresh-preview">Refresh</button>
+              </div>
+            </div>
+            <iframe id="preview-frame" class="preview-frame" sandbox="" title="Briefing preview"></iframe>
+            <pre id="preview-raw" class="code-box hidden"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-security">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Rate Limits (Active User)</h2>
+              <button class="btn btn-danger btn-sm" id="btn-clear-all-rl">Clear All Buckets</button>
+            </div>
+            <div id="rate-limits-list" class="stack-sm"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Sanitized Runtime Diagnostics</h2>
+            </div>
+            <div id="diagnostics-view" class="diag-grid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Processed &amp; Quarantined Emails</h2>
+            <div class="btn-row">
+              <select id="email-filter-status" class="input select-compact">
+                <option value="">All Statuses</option>
+                <option value="quarantined">Quarantined</option>
+                <option value="processed">Processed</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="btn-refresh-emails">Refresh</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Email ID</th><th>User</th><th>Status</th><th>Processed At</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="emails-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Recent Webhook Events</h2>
+            <button class="btn btn-ghost btn-sm" id="btn-refresh-webhooks">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Svix ID</th><th>Event Type</th><th>Received At</th></tr>
+              </thead>
+              <tbody id="webhooks-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
