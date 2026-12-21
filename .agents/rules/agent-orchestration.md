@@ -35,13 +35,7 @@ trigger: always_on
 
 - Use explicit model IDs where supported (`swarm`, `agy --model`, `conversations`, SDK); use tier fallbacks (`pro`, `inherit`, `flash`) on `invoke_subagent`/`run_workflow`.
 
-## 6. Knowledge Base & Repo Invariants
-- Reference `AGENTS.md`, `.agents/rules/coding-standards.md`, and `knowledge_base/INDEX.md`: read before editing any module; update affected `knowledge_base/*.md` (and `README.md` if user-facing) in the same commit.
-- `.py` files follow `.agents/rules/coding-standards.md`: ZERO `#` comments, ZERO leading module-level triple-quoted docstrings (preserve concise `@tool` docstrings in `market_agent/tools/*.py`), narrow exceptions, and AST/size/export caps enforced by `tests/test_code_quality.py`.
-- Verify code changes via `uv run python -m compileall -q market_agent run_market_agent.py tests` + `uv run python -m unittest discover -s tests -v`.
-- Never install packages, edit `.env`, touch `data/` or `.agent/`, or send live emails without explicit user approval.
-
-## 7. Friction Logging & 2-Stage Closed-Loop Evolution
+## 6. Friction Logging & 2-Stage Closed-Loop Evolution
 - **Mandatory brief allowance:** Every write-agent and `reviewer` task brief MUST permit `.agents/friction/<YYYY-MM-DD>-<agent>-<slug>.md` alongside owned code/doc paths.
 - Write agents (`builder`, `writer`, `merger`, `evolver`) drop a `.agents/friction/<YYYY-MM-DD>-<agent>-<slug>.md` entry (schema in `.agents/friction/README.md`) ONLY for meaningful hurdles solved via trial-and-error (missing context, broken assumptions, tool/API quirks, repeat review misses).
 - Read-only agents (`researcher`, `reviewer`) emit an optional terse `FRICTION:` block in their report for their paired write agent or orchestrator to log.

@@ -22,9 +22,4 @@ Canonical code invariants enforced by `tests/test_code_quality.py`. Align design
 - **Patch seams:** Backward-compatible facades (`db.py`, `config_store.py`, `email_renderer.py`, `jev_guard.py`, subpackage `__init__.py`) MUST resolve collaborators via `core.resolve_facade_attr` (`resolve_tool_attr`, `resolve_dispatcher_attr`) for `unittest.mock.patch` seams.
 - **Public contracts:** Maintain exact `ALL_AGENT_TOOLS` (`13`) and `market_agent.__all__` (`57`) exports.
 
-## 4. Canonical Verification Gate
-```bash
-uv run python -m compileall -q market_agent run_market_agent.py tests
-uv run python -m unittest discover -s tests -v
-```
-- `tests/test_code_quality.py` is the sole AST/CC gate; NEVER run ad-hoc CC scripts.
+- `tests/test_code_quality.py` is the sole AST/CC gate (run via `AGENTS.md` verify commands); NEVER run ad-hoc CC scripts.
