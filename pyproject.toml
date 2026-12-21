@@ -1,5 +1,5 @@
 [project]
-name = "market-research-agent"
+name = "avvisi"
 version = "0.1.0"
 description = "Multi-user, config-driven personal financial research agent delivering single-thread HTML briefings and on-demand research"
 requires-python = ">=3.14"

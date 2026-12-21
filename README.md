@@ -1,6 +1,6 @@
-# Market Research Agent
+# avvisi
 
-Multi-user, config-driven personal financial research agent built with **Strands Harness** (provider-agnostic across Gemini, Anthropic, OpenAI/compatible gateways, Bedrock, LiteLLM, Ollama, Mistral, and more), **Resend**, **SQLite (WAL)**, **Tavily**, and **TypeSafe AI (Jev)** guardrails.
+Named after 16th-century Venetian financial dispatches. Multi-user, config-driven personal financial research agent built with **Strands Harness** (provider-agnostic across Gemini, Anthropic, OpenAI/compatible gateways, Bedrock, LiteLLM, Ollama, Mistral, and more), **Resend**, **SQLite (WAL)**, **Tavily**, and **TypeSafe AI (Jev)** guardrails.
 
 No tickers, RSS feeds, or schedules are hardcoded. Each user gets an isolated profile, watchlist, strategy, schedule set, and single-thread HTML briefing state in `data/agent.db`.
 
@@ -16,8 +16,8 @@ No tickers, RSS feeds, or schedules are hardcoded. Each user gets an isolated pr
 Requires Python `>=3.14` and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/rajshaurya2005/market-research-agent.git
-cd market-research-agent
+git clone https://github.com/rajshaurya2005/avvisi.git
+cd avvisi
 uv sync
 # Optional LLM provider extras:
 # uv sync --extra anthropic | openai | litellm | ollama | mistral | all-providers
