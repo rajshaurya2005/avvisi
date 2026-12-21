@@ -4,7 +4,7 @@ trigger: always_on
 
 # Coding Standards & Quality Gates
 
-Canonical code invariants enforced by `tests/test_code_quality.py`. Align designs with `AGENTS.md` and `knowledge_base/INDEX.md`.
+Canonical code invariants enforced by `tests/test_code_quality.py`. Align designs with `AGENTS.md` and `knowledge_base/`.
 
 ## 1. Size & Complexity Caps (`market_agent/`, `run_market_agent.py`)
 - **Production file length:** `<=350` lines (target `<=300`L).

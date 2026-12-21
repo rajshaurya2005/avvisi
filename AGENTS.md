@@ -4,11 +4,11 @@ Multi-user, config-driven financial research agent delivering single-thread HTML
 
 ## Layout
 
-- `market_agent/` — core package (agent, tools, storage, email, guards)
+- `market_agent/` — core package (agent, tools, storage, rendering, guards, research, dispatcher)
 - `run_market_agent.py` — CLI / server entrypoint
 - `tests/` — unit tests & `test_code_quality.py` AST/style gate
-- `knowledge_base/INDEX.md` — architecture & domain docs (read before editing; keep synced with code changes)
-- `.agents/` — `rules/` (coding standards & orchestration), `agents/` (sub-agents), `skills/`, `friction/`
+- `knowledge_base/` — architecture, gotchas, and security boundaries (keep synced with code changes)
+- `.agents/` — `rules/` (coding standards & orchestration), `agents/` (sub-agents), `skills/`
 
 ## Rules
 
