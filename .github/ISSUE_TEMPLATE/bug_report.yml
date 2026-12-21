@@ -1,0 +1,26 @@
+name: Bug report
+description: Report reproducible unexpected behavior in avvisi dispatcher, tools, guardrails, storage, or CLI.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Concise description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: CLI command, sanitized env flags (never paste API keys), or offline test case that reproduces the issue.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "avvisi 0.1.0, Python 3.14, provider (e.g. google/anthropic/openai), macOS/Linux"
+    validations:
+      required: true

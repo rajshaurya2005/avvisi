@@ -1,0 +1,31 @@
+name: Feature request
+description: Propose a focused improvement to avvisi.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What workflow or capability is missing?
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Target layer
+      options:
+        - "Research / routing / LLM providers (market_agent/research/)"
+        - "Tools & market data sources (market_agent/tools/)"
+        - "Security / Jev guardrails / net safety (market_agent/guards/, net_safety.py)"
+        - "Storage / scheduler / email rendering (market_agent/storage/, rendering/)"
+        - "Dispatcher / webhook server / CLI (market_agent/dispatcher/, run_market_agent.py)"
+        - "Docs / CI"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design
+      description: "Minimal schema, tool, or config sketch (note: no hardcoded tickers/feeds/schedules)."
+    validations:
+      required: true

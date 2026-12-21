@@ -1,8 +1,30 @@
 [project]
 name = "avvisi"
 version = "0.1.0"
-description = "Multi-user, config-driven personal financial research agent delivering single-thread HTML briefings and on-demand research"
+description = "Multi-user, config-driven personal financial research agent delivering single-thread HTML briefings and on-demand research."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.14"
+authors = [{ name = "Raj Shaurya", email = "rajshaurya.online@gmail.com" }]
+keywords = [
+    "ai",
+    "agents",
+    "finance",
+    "market-research",
+    "email-agent",
+    "strands",
+    "guardrails",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "feedparser>=6.0.14",
     "pydantic>=2.10",
@@ -14,6 +36,11 @@ dependencies = [
     "typesafe-sdk>=0.7.6",
     "yfinance>=1.8.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/rajshaurya2005/avvisi"
+Issues = "https://github.com/rajshaurya2005/avvisi/issues"
+Changelog = "https://github.com/rajshaurya2005/avvisi/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 anthropic = ["strands-harness[anthropic]>=0.7.0"]
