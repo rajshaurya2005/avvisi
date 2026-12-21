@@ -8,9 +8,8 @@
 __pycache__/
 *.py[cod]
 
-# Runtime state & agent workspace metadata
+# Runtime state
 .agent/
-.worktrees/
 data/
 config/profile.yaml
 last-email.html
